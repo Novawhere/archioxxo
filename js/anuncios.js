@@ -279,13 +279,20 @@ $("form-anuncio").addEventListener("submit", e => {
   });
 
   $("dlg-anuncio").close();
+  aviso(navigator.onLine ? "Guardando anuncio…" : "Guardado en el teléfono. Se enviará cuando haya internet.");
 
   // Sin await: sin internet la operación queda en cola y se sube al reconectar.
-  lote.commit().catch(x => {
+  lote.commit().then(() => {
+    aviso("Anuncio guardado.");
+  }).catch(x => {
     console.error(x);
-    aviso("No se pudo guardar el anuncio. Revisa tus permisos.");
+    // Si Firebase lo rechazó, reabre el formulario para no perder lo escrito.
+    if (!$("dlg-anuncio").open) $("dlg-anuncio").showModal();
+    actualizarBotonPublicar();
+    aviso(x?.code === "permission-denied"
+      ? "Firebase rechazó el guardado. Verifica que las reglas de Firestore estén publicadas."
+      : "No se pudo guardar el anuncio. Revisa tu conexión e intenta de nuevo.");
   });
-  aviso(navigator.onLine ? "Anuncio guardado." : "Guardado en el teléfono. Se enviará cuando haya internet.");
 });
 
 /* ---------- Borrar (solo líder) ---------- */
