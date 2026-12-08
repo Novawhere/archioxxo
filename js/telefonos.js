@@ -222,7 +222,7 @@ function tarjeta(id, t) {
       await navigator.clipboard.writeText(t.numero);
       aviso("Número copiado.");
     } catch {
-      aviso(`Número: ${t.numero}`);
+      aviso(`Número: ${formatearNumero(t.numero)}`);
     }
   };
 
