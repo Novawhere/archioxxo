@@ -39,7 +39,8 @@ js/
   tema.js             # tema claro/oscuro
   anuncios.js         # anuncios de Inicio
   telefonos.js        # teléfonos con contador (Fase 2)
-  preinventarios.js   # preinventarios (Fases 3 y 4)
+  preinventarios.js   # preinventarios del empleado (Fase 3)
+  lider.js            # panel de la líder: conteos, estados y comparativas (Fase 4)
 icons/                # iconos de la PWA
 ```
 

@@ -1,8 +1,8 @@
-// Preinventarios. Empleado: hace conteos con borrador local y los envía.
-// Líder (en esta fase): administra las plantillas.
+// Preinventarios, lado empleado: hace conteos con borrador local y los envía.
+// El panel de la líder vive en lider.js.
 import { db, auth } from "./firebase.js";
 import {
-  collection, doc, addDoc, updateDoc, query, where, onSnapshot,
+  collection, doc, query, where, onSnapshot,
   writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { $, aviso, esLider, perfil, estadoVacio, fecha, horaMs } from "./util.js";
@@ -20,33 +20,28 @@ let cachePlantillas = [];
 export function iniciarPreinventarios() {
   detenerPreinventarios();
   uid = auth.currentUser?.uid || null;
-  if (!uid) return;
+  if (!uid || esLider()) return;
 
-  const qPlantillas = esLider()
-    ? query(collection(db, "plantillas"))
-    : query(collection(db, "plantillas"), where("activa", "==", true));
+  const qPlantillas = query(collection(db, "plantillas"), where("activa", "==", true));
 
   unsubPlantillas = onSnapshot(qPlantillas, snap => {
     const lista = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
     lista.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" }));
-    if (esLider()) renderPlantillasLider(lista);
-    else renderPlantillasEmpleado(lista);
+    renderPlantillasEmpleado(lista);
   }, err => {
     console.error(err);
     aviso("No se pudieron cargar las plantillas.");
   });
 
-  if (!esLider()) {
-    const qConteos = query(collection(db, "conteos"), where("empleadoUid", "==", uid));
-    unsubConteos = onSnapshot(qConteos, snap => {
-      const lista = snap.docs.map(d => ({ id: d.id, pendiente: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
-      lista.sort((a, b) => (b.fecha?.toMillis?.() || 0) - (a.fecha?.toMillis?.() || 0));
-      renderConteos(lista);
-    }, err => {
-      console.error(err);
-      aviso("No se pudo cargar tu historial.");
-    });
-  }
+  const qConteos = query(collection(db, "conteos"), where("empleadoUid", "==", uid));
+  unsubConteos = onSnapshot(qConteos, snap => {
+    const lista = snap.docs.map(d => ({ id: d.id, pendiente: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
+    lista.sort((a, b) => (b.fecha?.toMillis?.() || 0) - (a.fecha?.toMillis?.() || 0));
+    renderConteos(lista);
+  }, err => {
+    console.error(err);
+    aviso("No se pudo cargar tu historial.");
+  });
 }
 
 export function detenerPreinventarios() {
@@ -106,113 +101,6 @@ function renderPlantillasEmpleado(lista) {
 function refrescarPlantillasEmpleado() {
   if (!esLider()) renderPlantillasEmpleado(cachePlantillas);
 }
-
-/* =========================================================
-   Plantillas: administración (líder)
-   ========================================================= */function renderPlantillasLider(lista) {
-  const cont = $("lista-plantillas-lider");
-  cont.replaceChildren();
-
-  if (!lista.length) {
-    cont.append(estadoVacio(
-      "portapapeles",
-      "Aún no hay plantillas",
-      "Crea la primera con el botón Nueva plantilla."
-    ));
-    return;
-  }
-
-  const ordenadas = [...lista].sort((a, b) => {
-    if (!!b.activa !== !!a.activa) return b.activa ? 1 : -1;
-    return 0;
-  });
-
-  ordenadas.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "plantilla" + (p.activa ? "" : " inactiva");
-
-    const info = document.createElement("div");
-    info.className = "plantilla-info";
-
-    const h = document.createElement("h4");
-    h.textContent = p.nombre || "Sin nombre";
-
-    const meta = document.createElement("p");
-    meta.className = "plantilla-meta";
-    meta.textContent = `Amarillo a los ${p.diasAmarillo ?? 7} días · Rojo a los ${p.diasRojo ?? 14} días`;
-
-    info.append(h, meta);
-
-    const estado = document.createElement("span");
-    estado.className = "badge " + (p.activa ? "verde" : "gris");
-    estado.textContent = p.activa ? "Activa" : "Inactiva";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "secundario chico";
-    btn.textContent = "Editar";
-    btn.onclick = () => abrirPlantilla(p);
-
-    card.append(info, estado, btn);
-    cont.append(card);
-  });
-}
-
-function abrirPlantilla(p) {
-  $("plantilla-id").value = p?.id || "";
-  $("dlg-plantilla-titulo").textContent = p ? "Editar plantilla" : "Nueva plantilla";
-  $("plantilla-nombre").value = p?.nombre || "";
-  $("plantilla-amarillo").value = p?.diasAmarillo ?? 7;
-  $("plantilla-rojo").value = p?.diasRojo ?? 14;
-  $("plantilla-activa").checked = p ? !!p.activa : true;
-  $("plantilla-error").hidden = true;
-  $("dlg-plantilla").showModal();
-}
-
-$("btn-nueva-plantilla").onclick = () => abrirPlantilla(null);
-$("cancelar-plantilla").onclick = () => $("dlg-plantilla").close();
-
-$("form-plantilla").addEventListener("submit", e => {
-  e.preventDefault();
-  const id = $("plantilla-id").value;
-  const nombre = $("plantilla-nombre").value.trim();
-  const diasAmarillo = Number($("plantilla-amarillo").value);
-  const diasRojo = Number($("plantilla-rojo").value);
-  const activa = $("plantilla-activa").checked;
-  const err = $("plantilla-error");
-
-  if (!nombre) {
-    err.textContent = "Escribe un nombre para la plantilla.";
-    err.hidden = false;
-    return;
-  }
-  if (!Number.isInteger(diasAmarillo) || diasAmarillo < 0 || !Number.isInteger(diasRojo) || diasRojo < 0) {
-    err.textContent = "Los días de aviso deben ser números enteros de 0 o más.";
-    err.hidden = false;
-    return;
-  }
-  if (diasRojo < diasAmarillo) {
-    err.textContent = "El aviso rojo no puede ser antes que el amarillo.";
-    err.hidden = false;
-    return;
-  }
-
-  $("dlg-plantilla").close();
-
-  if (id) {
-    updateDoc(doc(db, "plantillas", id), { nombre, diasAmarillo, diasRojo, activa })
-      .catch(x => { console.error(x); aviso("No se pudo guardar la plantilla."); });
-  } else {
-    addDoc(collection(db, "plantillas"), {
-      nombre,
-      referencia: serverTimestamp(),
-      diasAmarillo,
-      diasRojo,
-      activa
-    }).catch(x => { console.error(x); aviso("No se pudo guardar la plantilla."); });
-  }
-  aviso(navigator.onLine ? "Plantilla guardada." : "Guardado en el teléfono, se enviará cuando haya internet.");
-});
 
 /* =========================================================
    Historial del empleado

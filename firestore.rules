@@ -57,6 +57,16 @@ service cloud.firestore {
         && request.resource.data.fecha == request.time;
       allow update: if esLider();
       allow delete: if false;
+
+      // Historial de estados: solo la líder lo escribe y lo lee.
+      // Se guarda en subcolección para que la fecha venga del servidor.
+      match /estados/{estadoId} {
+        allow read: if esLider();
+        allow create: if esLider()
+          && request.resource.data.estado in ['validado', 'ajuste_pendiente', 'ajustado', 'anulado']
+          && request.resource.data.fecha == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // SKU, teóricos, físicos y monto neto: solo la líder lee

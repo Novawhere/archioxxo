@@ -191,7 +191,7 @@ Cambios respecto a las reglas actuales: `telefonos` pasa a ser privado por dueñ
 
 **Detalle de un conteo**
 - SKU con nombre, 4 dígitos, teórico, físico y diferencia por fila.
-- Acciones de estado: `pendiente` → `validado` → `ajuste_pendiente` → `ajustado`, y `anulado` en cualquier momento. Cada cambio guarda fecha en `historialEstados` (arreglo de `{estado, fecha}`) en `conteos`.
+- Acciones de estado: `pendiente` → `validado` → `ajuste_pendiente` → `ajustado`, y `anulado` en cualquier momento. Cada cambio guarda fecha en la subcolección `conteos/{id}/estados` (documentos `{estado, fecha}`) para que la fecha venga del servidor.
 - Al **validar**, ofrecer casilla "Reiniciar contador de días de esta plantilla". Es decisión de la líder, nunca automática. Reiniciar es poner `referencia = serverTimestamp()` en la plantilla.
 - **Corregir:** la líder puede editar SKU y monto de `conteos_privados`. Guardar `corregidoEn` y `corregidoPor`. Si anula, el conteo queda visible como "Anulado".
 

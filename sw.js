@@ -1,9 +1,9 @@
 // Sube el número de versión cada vez que cambies archivos de la app.
-const V = 'archioxxo-v4';
+const V = 'archioxxo-v5';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'firebase-config.js',
   'js/firebase.js', 'js/util.js', 'js/tema.js', 'js/anuncios.js',
-  'js/telefonos.js', 'js/preinventarios.js',
+  'js/telefonos.js', 'js/preinventarios.js', 'js/lider.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

@@ -86,6 +86,16 @@
     </header>
 
     <main data-vista="inicio">
+      <button id="recordatorio-lider" class="recordatorio solo-lider" type="button" data-ir="preinventarios" hidden>
+        <span class="recordatorio-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M15 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        </span>
+        <span class="recordatorio-texto">
+          <strong id="recordatorio-titulo"></strong>
+          <span id="recordatorio-detalle"></span>
+        </span>
+      </button>
+
       <div class="titulo-fila">
         <h2>Anuncios</h2>
         <button id="btn-nuevo" class="primario chico solo-lider" hidden>Nuevo anuncio</button>
@@ -123,6 +133,7 @@
       </section>
 
       <section class="solo-lider" hidden>
+        <p class="aviso-monto">El monto neto puede ocultar diferencias que se compensan; revisa el detalle por SKU.</p>
         <div id="lista-plantillas-lider" class="lista-plantillas"></div>
       </section>
     </main>
@@ -287,6 +298,102 @@
       <div class="acciones acciones-vertical">
         <button type="button" class="secundario" id="regresar-conteo">Regresar a revisar</button>
         <button type="button" class="primario" id="confirmar-envio">Sí, enviar definitivamente</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-plantilla-detalle" class="ancha" aria-labelledby="detalle-plantilla-titulo">
+    <div class="caja">
+      <div class="conteo-cab">
+        <div>
+          <span class="resumen-etiqueta">Plantilla</span>
+          <h3 id="detalle-plantilla-titulo"></h3>
+          <p id="detalle-plantilla-meta" class="sub"></p>
+        </div>
+        <button type="button" class="icono-btn" data-cerrar="dlg-plantilla-detalle" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="segmentos" role="tablist" aria-label="Vistas de la plantilla">
+        <button type="button" class="activa" data-tab-plantilla="conteos" role="tab" aria-selected="true">Conteos</button>
+        <button type="button" data-tab-plantilla="sku" role="tab" aria-selected="false">Por SKU</button>
+        <button type="button" data-tab-plantilla="evolucion" role="tab" aria-selected="false">Evolución</button>
+      </div>
+
+      <div id="tab-plantilla-conteos" class="tab-panel" role="tabpanel">
+        <div id="detalle-conteos" class="conteos-lista"></div>
+      </div>
+      <div id="tab-plantilla-sku" class="tab-panel" role="tabpanel" hidden>
+        <div id="detalle-sku" class="sku-lista"></div>
+      </div>
+      <div id="tab-plantilla-evolucion" class="tab-panel" role="tabpanel" hidden>
+        <div id="detalle-evolucion" class="evolucion"></div>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="secundario" id="editar-plantilla-detalle">Editar plantilla</button>
+        <button type="button" class="secundario" data-cerrar="dlg-plantilla-detalle">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-conteo-detalle" class="ancha" aria-labelledby="detalle-conteo-titulo">
+    <div class="caja">
+      <div class="conteo-cab">
+        <div>
+          <span class="resumen-etiqueta">Conteo</span>
+          <h3 id="detalle-conteo-titulo"></h3>
+          <p id="detalle-conteo-meta" class="sub"></p>
+        </div>
+        <button type="button" class="icono-btn" data-cerrar="dlg-conteo-detalle" aria-label="Cerrar">×</button>
+      </div>
+
+      <div id="detalle-conteo-resumen" class="detalle-resumen"></div>
+      <div id="detalle-conteo-items" class="detalle-items"></div>
+
+      <h4 class="mini-titulo">Historial de estados</h4>
+      <ul id="detalle-conteo-historial" class="historial"></ul>
+
+      <div id="detalle-conteo-acciones" class="acciones acciones-vertical"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-corregir" class="ancha" aria-labelledby="corregir-titulo">
+    <form id="form-corregir" method="dialog" novalidate>
+      <div class="conteo-cab">
+        <div>
+          <span class="resumen-etiqueta">Corrección</span>
+          <h3 id="corregir-titulo">Corregir conteo</h3>
+        </div>
+        <button type="button" class="icono-btn" data-cerrar="dlg-corregir" aria-label="Cerrar">×</button>
+      </div>
+      <p class="ayuda">Ajusta las cifras capturadas por el empleado. Se guardará quién y cuándo hizo la corrección.</p>
+
+      <div id="filas-corregir" class="filas-conteo"></div>
+      <button type="button" class="secundario bloque" id="btn-fila-corregir">+ Agregar producto</button>
+
+      <label for="monto-corregir">Monto neto en pesos</label>
+      <p class="ayuda">Positivo si sobró, negativo si faltó, 0 si cuadró.</p>
+      <input id="monto-corregir" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+
+      <p id="corregir-error" class="error" role="alert" hidden></p>
+
+      <div class="acciones">
+        <button type="button" class="secundario" data-cerrar="dlg-corregir">Cancelar</button>
+        <button type="submit" class="primario">Guardar corrección</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirmar-estado" aria-labelledby="confirmar-estado-titulo">
+    <div class="caja">
+      <h3 id="confirmar-estado-titulo"></h3>
+      <p id="confirmar-estado-texto" class="sub"></p>
+      <label class="check-fila" id="confirmar-reinicio-fila" hidden>
+        <input type="checkbox" id="confirmar-reinicio"> Reiniciar contador de días de esta plantilla
+      </label>
+      <div class="acciones">
+        <button type="button" class="secundario" id="confirmar-estado-no">Cancelar</button>
+        <button type="button" class="primario" id="confirmar-estado-si">Aceptar</button>
       </div>
     </div>
   </dialog>
