@@ -1,0 +1,7 @@
+ARCHIOXXO - Paquete 1 (login + anuncios)
+
+1) En GitHub, crea un repositorio y sube TODOS estos archivos (conservando la carpeta icons).
+2) Settings > Pages > Deploy from a branch > main > carpeta / (root).
+3) Agrega tu dominio (usuario.github.io) en Firebase > Authentication > Configuración > Dominios autorizados.
+4) Entra con: usuario (sin @) y contraseña. Internamente se usa usuario@archioxxo.app.
+5) Al cambiar archivos, sube la versión en sw.js (const V = 'archioxxo-v2', etc.).
