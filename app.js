@@ -6,6 +6,7 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import { $, pantalla, setPerfil, perfil, esLider } from "./js/util.js";
 import { iniciarTema } from "./js/tema.js";
 import { iniciarAnuncios, detenerAnuncios } from "./js/anuncios.js";
+import { iniciarTelefonos, detenerTelefonos } from "./js/telefonos.js";
 
 iniciarTema();
 
@@ -80,6 +81,7 @@ document.addEventListener("click", e => {
 
 onAuthStateChanged(auth, async user => {
   detenerAnuncios();
+  detenerTelefonos();
   setPerfil(null);
   document.body.classList.remove("en-app");
   $("clave").value = "";
@@ -112,4 +114,5 @@ function iniciar() {
   pantalla("app");
   irA("inicio");
   iniciarAnuncios();
+  iniciarTelefonos();
 }

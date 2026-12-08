@@ -48,6 +48,30 @@ export function fechaCorta(ts) {
   });
 }
 
+export function horaMs(ms) {
+  if (!ms) return "";
+  return new Date(ms).toLocaleTimeString("es-MX", {
+    timeZone: ZONA, hour: "2-digit", minute: "2-digit"
+  });
+}
+
+export function fechaMs(ms) {
+  if (!ms) return "";
+  return new Date(ms).toLocaleString("es-MX", {
+    timeZone: ZONA, dateStyle: "medium", timeStyle: "short"
+  });
+}
+
+// Inicio del día en CDMX como milisegundos UTC.
+// CDMX es UTC-6 todo el año (sin horario de verano desde 2022).
+export function inicioDelDiaCDMX(ahora = new Date()) {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(ahora);
+  const p = Object.fromEntries(partes.map(x => [x.type, x.value]));
+  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), 6, 0, 0);
+}
+
 /* ---------- Iconos SVG (inline, sin dependencias) ---------- */
 const TRAZOS = {
   campana: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',

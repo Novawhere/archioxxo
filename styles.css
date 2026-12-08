@@ -24,6 +24,7 @@
 
   --acento:#d71920;
   --error:#b3161d;
+  --verde:#1c8a56;
 
   --sombra-1:0 1px 2px rgba(20,22,28,.05), 0 2px 6px rgba(20,22,28,.06);
   --sombra-2:0 6px 18px rgba(20,22,28,.10);
@@ -55,6 +56,7 @@
 
   --acento:#ff6b70;
   --error:#ff8f94;
+  --verde:#5fd99b;
 
   --sombra-1:0 1px 2px rgba(0,0,0,.5);
   --sombra-2:0 8px 24px rgba(0,0,0,.55);
@@ -372,3 +374,111 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
   .acciones button{flex:0 0 auto}
   .acciones button.primario,.acciones button.peligro{min-width:130px}
 }
+
+/* ---------- Teléfonos ---------- */
+.resumen-dia{
+  position:relative;overflow:hidden;
+  background:var(--superficie);
+  border:1px solid var(--linea);
+  border-radius:var(--radio-lg);
+  padding:1rem 1.15rem 1.05rem;
+  margin-bottom:1rem;
+  box-shadow:var(--sombra-1);
+}
+.resumen-dia::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--rojo),var(--amarillo));
+}
+.resumen-etiqueta{
+  font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gris);
+}
+.resumen-numero{display:flex;align-items:baseline;gap:.4rem;margin-top:.2rem}
+.resumen-numero strong{
+  font-size:2.75rem;line-height:.9;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;color:var(--acento);
+}
+.resumen-numero span{font-size:.95rem;font-weight:650;color:var(--gris)}
+#total-numeros{margin-top:.25rem;font-size:.82rem;color:var(--gris-claro)}
+
+.telefonos{display:flex;flex-direction:column;gap:.85rem}
+
+.telefono{
+  background:var(--superficie);
+  border:1px solid var(--linea);
+  border-radius:var(--radio);
+  padding:.9rem 1rem;
+  box-shadow:var(--sombra-1);
+}
+.telefono.favorito{
+  border-color:var(--amarillo-osc);
+  box-shadow:inset 0 0 0 1px var(--amarillo-osc),var(--sombra-1);
+}
+.telefono-cab{display:flex;align-items:center;gap:.35rem}
+.telefono-nombre{
+  flex:1;min-width:0;margin:0;
+  font-size:1.02rem;font-weight:700;overflow-wrap:anywhere;
+}
+.icono-btn{
+  width:44px;height:44px;min-height:44px;flex:none;padding:0;
+  display:grid;place-items:center;
+  background:none;border-radius:50%;color:var(--gris);
+  font-size:1.4rem;line-height:1;
+}
+.icono-btn svg{width:22px;height:22px}
+.icono-btn:active:not(:disabled){transform:none;background:var(--superficie-2)}
+.icono-btn.activo{color:var(--amarillo-osc)}
+.icono-btn.activo svg{fill:currentColor}
+
+.telefono-numero-fila{display:flex;align-items:center;gap:.4rem;margin-top:.1rem}
+.telefono-numero{
+  display:inline-flex;align-items:center;gap:.4rem;
+  min-height:44px;
+  color:var(--gris);text-decoration:none;
+  font-size:.95rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+.telefono-numero svg{width:16px;height:16px}
+.copiar{
+  background:none;min-height:44px;padding:.2rem .6rem;margin-left:auto;
+  font-size:.78rem;font-weight:700;color:var(--acento);
+  border-radius:var(--radio-pill);
+}
+.copiar:active:not(:disabled){transform:none;background:var(--rojo-suave)}
+
+.telefono-contador{display:flex;align-items:baseline;gap:.4rem;margin-top:.35rem;flex-wrap:wrap}
+.telefono-contador strong{
+  font-size:2rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+}
+.telefono-contador span{font-size:.85rem;font-weight:650;color:var(--gris)}
+.telefono-ultimo{
+  margin-left:auto;font-size:.75rem;font-weight:500;color:var(--gris-claro);
+  font-variant-numeric:tabular-nums;
+}
+
+.controles{display:flex;gap:.5rem;margin-top:.85rem}
+.btn-resta,.btn-suma{
+  flex:1;min-height:54px;border-radius:12px;
+  font-size:1.6rem;line-height:1;font-weight:700;
+}
+.btn-historial{
+  width:54px;min-height:54px;flex:none;padding:0;
+  display:grid;place-items:center;border-radius:12px;
+}
+.btn-historial svg{width:22px;height:22px}
+
+.menu-acciones{display:flex;flex-direction:column;gap:.5rem;margin-top:1.15rem}
+.menu-acciones button{justify-content:flex-start;text-align:left;width:100%}
+.menu-acciones .enlace{text-align:center;color:var(--gris)}
+.peligro-texto{color:var(--error)}
+
+.historial{list-style:none;margin:.75rem 0 0;padding:0;max-height:45vh;overflow:auto}
+.historial li{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.6rem .1rem;border-bottom:1px solid var(--linea);font-size:.9rem;
+}
+.historial li:last-child{border-bottom:0}
+.historial-vacio{justify-content:center;color:var(--gris)}
+.delta{font-weight:750;font-variant-numeric:tabular-nums}
+.delta.mas{color:var(--verde)}
+.delta.menos{color:var(--error)}
+.cuando{color:var(--gris-claro);font-size:.82rem;font-variant-numeric:tabular-nums}
