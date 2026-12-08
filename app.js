@@ -7,6 +7,7 @@ import { $, pantalla, setPerfil, perfil, esLider } from "./js/util.js";
 import { iniciarTema } from "./js/tema.js";
 import { iniciarAnuncios, detenerAnuncios } from "./js/anuncios.js";
 import { iniciarTelefonos, detenerTelefonos } from "./js/telefonos.js";
+import { iniciarPreinventarios, detenerPreinventarios } from "./js/preinventarios.js";
 
 iniciarTema();
 
@@ -82,6 +83,7 @@ document.addEventListener("click", e => {
 onAuthStateChanged(auth, async user => {
   detenerAnuncios();
   detenerTelefonos();
+  detenerPreinventarios();
   setPerfil(null);
   document.body.classList.remove("en-app");
   $("clave").value = "";
@@ -110,9 +112,11 @@ function iniciar() {
   $("avatar-usuario").classList.toggle("lider", esLider());
 
   document.querySelectorAll(".solo-lider").forEach(el => { el.hidden = !esLider(); });
+  document.querySelectorAll(".solo-empleado").forEach(el => { el.hidden = esLider(); });
   document.body.classList.add("en-app");
   pantalla("app");
   irA("inicio");
   iniciarAnuncios();
   iniciarTelefonos();
+  iniciarPreinventarios();
 }
