@@ -61,7 +61,8 @@ service cloud.firestore {
       allow delete: if esLider();
       allow create, update: if esLider()
         && (!('imagenes' in request.resource.data)
-            || request.resource.data.imagenes.size() <= 5);
+            || (request.resource.data.imagenes is list
+                && request.resource.data.imagenes.size() <= 5));
 
       match /imagenes/{imagenId} {
         allow read: if tieneRol();
