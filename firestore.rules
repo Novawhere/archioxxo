@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function tieneRol() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+    function esLider() {
+      return tieneRol() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'lider';
+    }
+
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esLider());
+      allow write: if false;
+    }
+
+    match /anuncios/{id} {
+      allow read: if tieneRol();
+      allow write: if esLider();
+    }
+
+    // Cada usuario (empleado o líder) solo ve y edita sus propios teléfonos
+    match /telefonos/{id} {
+      allow read: if tieneRol() && resource.data.ownerUid == request.auth.uid;
+      allow create: if tieneRol() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if tieneRol() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false; // se archiva con archivado = true
+
+      match /usos/{usoId} {
+        function esDueno() {
+          return tieneRol() &&
+            get(/databases/$(database)/documents/telefonos/$(id)).data.ownerUid == request.auth.uid;
+        }
+        allow read: if esDueno();
+        allow create: if esDueno()
+          && request.resource.data.delta in [1, -1]
+          && request.resource.data.fecha == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /plantillas/{id} {
+      allow read: if tieneRol();
+      allow write: if esLider();
+    }
+
+    // Solo metadatos, sin cifras
+    match /conteos/{id} {
+      allow read: if esLider() ||
+        (tieneRol() && resource.data.empleadoUid == request.auth.uid);
+      allow create: if tieneRol()
+        && request.resource.data.empleadoUid == request.auth.uid
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.fecha == request.time;
+      allow update: if esLider();
+      allow delete: if false;
+    }
+
+    // SKU, teóricos, físicos y monto neto: solo la líder lee
+    match /conteos_privados/{id} {
+      allow read: if esLider();
+      allow create: if tieneRol()
+        && request.resource.data.empleadoUid == request.auth.uid
+        && request.resource.data.fecha == request.time;
+      allow update: if esLider();
+      allow delete: if false;
+    }
+  }
+}
