@@ -6,7 +6,7 @@ PWA privada para una sola tienda. Reemplaza tareas que hoy se hacen en papel. Le
 
 - **Usuarios:** empleados y una líder de tienda. Sin otros roles.
 - **Hosting:** GitHub Pages (después se migra a Cloudflare Pages o Netlify). No hay servidor propio ni Node.
-- **Backend:** Firebase (proyecto `archioxxo`), plan gratuito Spark: **Authentication** (correo/contraseña) y **Firestore** (región nam5). No usar Cloud Functions, Storage ni Analytics, porque exigen plan de pago o no hacen falta.
+- **Backend:** Firebase (proyecto `archioxxo`), plan gratuito Spark: **Authentication** (correo/contraseña) y **Firestore** (región nam5). No usar Cloud Functions, Storage ni Analytics, porque exigen plan de pago o no hacen falta. Las fotos de anuncios se comprimen en el teléfono y se guardan en Firestore.
 - **Login:** el usuario escribe `tania`; la app lo convierte en `tania@archioxxo.app`. Las cuentas se crean a mano en la consola de Firebase. No existe registro libre.
 - **Rol:** vive en `usuarios/{uid}` con los campos `rol` (`lider` o `empleado`) y `nombre`. Solo se edita desde la consola.
 
@@ -58,7 +58,21 @@ service cloud.firestore {
 
     match /anuncios/{id} {
       allow read: if tieneRol();
-      allow write: if esLider();
+      allow delete: if esLider();
+      allow create, update: if esLider()
+        && (!('imagenes' in request.resource.data)
+            || request.resource.data.imagenes.size() <= 5);
+
+      match /imagenes/{imagenId} {
+        allow read: if tieneRol();
+        allow create: if esLider()
+          && request.resource.data.tipo == 'image/jpeg'
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() <= 850000
+          && request.resource.data.creado == request.time;
+        allow update: if false;
+        allow delete: if esLider();
+      }
     }
 
     // Cada usuario (empleado o líder) solo ve y edita sus propios teléfonos
@@ -208,7 +222,25 @@ Cambios respecto a las reglas actuales: `telefonos` pasa a ser privado por dueñ
 - Validar sin marcar la casilla no cambia los días sin realizarse.
 - Ningún conteo se borra nunca; anular solo cambia el estado.
 
-## 8. Orden de trabajo y pruebas
+## 8. Fase 5: imágenes en anuncios
+
+- Hasta 5 fotos opcionales por anuncio.
+- La líder elige archivos JPG, PNG o WebP. La app los redibuja en un canvas, corrige la orientación y los convierte a JPEG.
+- La miniatura (lado mayor 480 px) se guarda en `anuncios/{id}.imagenes` como `{id, thumb, ancho, alto}`. La foto completa (lado mayor 1920 px) se guarda en `anuncios/{id}/imagenes/{imagenId}` con `{datos, tipo, ancho, alto, creado}`.
+- Límites para no pasar el 1 MB por documento de Firestore: foto completa <= 850,000 caracteres base64; miniatura <= 70,000. Si no cabe, se reduce la calidad o se rechaza con aviso.
+- La lista muestra miniaturas; al tocarlas se abre un visor `<dialog>` con la foto completa.
+- Al quitar una foto o borrar un anuncio se eliminan sus documentos de imagen. Son contenido adjunto, no registros de conteo.
+- Reglas nuevas en `firestore.rules` y prueba en el emulador.
+
+## 9. Fase 6: PWA y publicación
+
+- Registrar `sw.js` en `app.js` y subir `V` en cada cambio.
+- Agregar `.nojekyll` para GitHub Pages.
+- Publicar en `https://novawhere.github.io/archioxxo/`.
+- Agregar `novawhere.github.io` a Authentication → Settings → Authorized domains.
+- Probar login, imágenes, visor y modo sin conexión desde el sitio publicado.
+
+## 10. Orden de trabajo y pruebas
 
 1. Dividir `app.js` en módulos sin cambiar el comportamiento. Probar que el login y los anuncios siguen funcionando.
 2. Fase 2, luego Fase 3, luego Fase 4, con un commit por fase.
@@ -216,10 +248,10 @@ Cambios respecto a las reglas actuales: `telefonos` pasa a ser privado por dueñ
 4. Probar con **dos cuentas** (líder y empleado) en navegadores distintos. Probar también sin internet (modo avión en las herramientas del navegador).
 5. Al final de cada fase, dar al usuario una lista corta de lo que debe verificar a mano y avisarle de cualquier cambio en reglas de Firestore.
 
-## 9. Fuera de alcance por ahora
+## 11. Fuera de alcance por ahora
 
 Notificaciones push, escaneo de código de barras con cámara, catálogo de SKU con autocompletado, precios por SKU, varias tiendas, rol de supervisor y exportación a Excel.
 
-## 10. Antes de cambiar algo que no esté en este plan
+## 12. Antes de cambiar algo que no esté en este plan
 
 Preguntar al usuario. Esto incluye cambios en la estructura de datos, en las reglas de seguridad o en los permisos de cada rol.

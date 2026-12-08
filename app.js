@@ -12,6 +12,14 @@ import { iniciarLider, detenerLider } from "./js/lider.js";
 
 iniciarTema();
 
+/* ---------- PWA / modo sin conexión ---------- */
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .catch(x => console.error("No se pudo activar el modo sin conexión.", x));
+  });
+}
+
 /* ---------- Mensajes de acceso ---------- */
 function mensajeAuth(code) {
   switch (code) {
@@ -23,6 +31,8 @@ function mensajeAuth(code) {
       return "Demasiados intentos. Espera unos minutos e intenta de nuevo.";
     case "auth/network-request-failed":
       return "No hay conexión. Para entrar por primera vez necesitas internet.";
+    case "auth/unauthorized-domain":
+      return "Este sitio no está autorizado en Firebase. Agrega el dominio en Authentication → Settings → Authorized domains.";
     default:
       return "No se pudo entrar. Intenta de nuevo.";
   }
