@@ -138,6 +138,21 @@ input[type="checkbox"]{
   width:20px;height:20px;min-height:0;flex:none;margin:0;
   accent-color:var(--rojo);
 }
+input[type="file"]{
+  padding:.65rem .8rem;
+  border-style:dashed;
+  background:var(--superficie-2);
+  color:var(--gris);
+  font-size:.9rem;
+  cursor:pointer;
+}
+input[type="file"]::file-selector-button{
+  font:inherit;font-weight:700;font-size:.9rem;
+  margin-right:.7rem;padding:.5rem .8rem;
+  border:0;border-radius:var(--radio-pill);
+  background:var(--rojo-suave);color:var(--acento);
+  cursor:pointer;
+}
 .check-fila{display:flex;align-items:center;gap:.55rem;margin-top:1rem;font-weight:650}
 
 /* ---------- Botones ---------- */
@@ -260,6 +275,93 @@ main{
   font-weight:700;font-size:.72rem;
 }
 .acciones-item{display:flex;gap:.5rem;margin-top:.9rem}
+
+/* ---------- Imágenes de anuncios ---------- */
+.anuncio-imagenes{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(86px,1fr));
+  gap:.45rem;
+  margin:.75rem 0 .15rem;
+}
+.anuncio-mini{
+  position:relative;
+  padding:0;
+  border:1px solid var(--linea);
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--superficie-2);
+  aspect-ratio:1;
+  min-height:44px;
+  cursor:zoom-in;
+}
+.anuncio-mini img{
+  display:block;width:100%;height:100%;object-fit:cover;
+}
+.anuncio-mini:active:not(:disabled){transform:none;background:var(--superficie-2)}
+
+.preview-imagenes{
+  display:flex;flex-wrap:wrap;gap:.55rem;
+  margin:.35rem 0 .2rem;
+}
+.preview-imagen{
+  position:relative;width:92px;height:92px;flex:none;
+  border:1px solid var(--linea);border-radius:10px;overflow:hidden;
+  background:var(--superficie-2);
+}
+.preview-imagen img{display:block;width:100%;height:100%;object-fit:cover}
+.quitar-imagen{
+  position:absolute;top:0;right:0;
+  width:44px;height:44px;min-height:44px;padding:0;
+  display:grid;place-items:center;
+  border:0;border-radius:0 0 0 12px;
+  background:rgba(20,20,25,.72);color:#fff;
+  font-size:1.3rem;font-weight:700;line-height:1;
+  cursor:pointer;
+}
+.quitar-imagen:active:not(:disabled){transform:none;background:rgba(20,20,25,.9)}
+
+/* ---------- Visor de imagen ---------- */
+.visor{
+  width:min(96vw,1100px);
+  max-width:96vw;
+  max-height:92vh;
+  padding:0;
+  border:0;
+  border-radius:var(--radio);
+  background:var(--superficie);
+  color:var(--tinta);
+  box-shadow:var(--sombra-3);
+  overflow:hidden;
+}
+.visor::backdrop{background:rgba(8,9,12,.86)}
+.visor-caja{
+  display:flex;flex-direction:column;
+  max-height:92vh;
+  padding:.75rem;
+}
+.visor-barra{
+  display:flex;align-items:center;gap:.5rem;
+  padding:0 0 .55rem;
+}
+.visor-barra h3{
+  flex:1;min-width:0;font-size:.95rem;font-weight:700;
+  overflow-wrap:anywhere;
+}
+.visor-estado{
+  padding:2rem .5rem;text-align:center;color:var(--gris);
+  font-weight:600;
+}
+.visor-estado.error{color:var(--error);margin:0}
+#imagen-grande{
+  display:block;
+  max-width:100%;
+  max-height:calc(92vh - 6rem);
+  width:auto;height:auto;
+  margin:0 auto;
+  border-radius:10px;
+  background:#0b0c10;
+  object-fit:contain;
+}
 
 /* ---------- Estado vacío ---------- */
 .vacio{
@@ -450,14 +552,28 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 .icono-btn.activo{color:var(--amarillo-osc)}
 .icono-btn.activo svg{fill:currentColor}
 
-.telefono-numero-fila{display:flex;align-items:center;gap:.4rem;margin-top:.1rem}
+.telefono-numero-fila{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;flex-wrap:wrap}
 .telefono-numero{
-  display:inline-flex;align-items:center;gap:.4rem;
-  min-height:44px;
-  color:var(--gris);text-decoration:none;
-  font-size:.95rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:.45rem;
+  flex:1 1 auto;min-width:0;min-height:52px;
+  padding:.15rem .7rem .15rem .55rem;
+  border:1px solid var(--linea);
+  border-radius:12px;
+  background:var(--superficie-2);
+  color:var(--tinta);text-decoration:none;
+  font-size:clamp(1.25rem, 5.6vw, 1.5rem);
+  font-weight:750;
+  letter-spacing:.045em;
+  word-spacing:.42em;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
 }
-.telefono-numero svg{width:16px;height:16px}
+.telefono-numero svg{width:20px;height:20px;flex:none;color:var(--gris)}
+.numero-menu{
+  font-size:1.2rem;font-weight:700;letter-spacing:.04em;word-spacing:.38em;
+  color:var(--tinta);font-variant-numeric:tabular-nums;
+}
 .copiar{
   background:none;min-height:44px;padding:.2rem .6rem;margin-left:auto;
   font-size:.78rem;font-weight:700;color:var(--acento);

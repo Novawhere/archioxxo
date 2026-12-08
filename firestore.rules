@@ -18,7 +18,22 @@ service cloud.firestore {
 
     match /anuncios/{id} {
       allow read: if tieneRol();
-      allow write: if esLider();
+      allow delete: if esLider();
+      allow create, update: if esLider()
+        && (!('imagenes' in request.resource.data)
+            || request.resource.data.imagenes.size() <= 5);
+
+      // Fotos completas del anuncio: se leen solo al abrir el visor.
+      match /imagenes/{imagenId} {
+        allow read: if tieneRol();
+        allow create: if esLider()
+          && request.resource.data.tipo == 'image/jpeg'
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() <= 850000
+          && request.resource.data.creado == request.time;
+        allow update: if false;
+        allow delete: if esLider();
+      }
     }
 
     // Cada usuario (empleado o líder) solo ve y edita sus propios teléfonos

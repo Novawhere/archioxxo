@@ -167,6 +167,10 @@
       <input id="anuncio-titulo" maxlength="100" required>
       <label for="anuncio-texto">Mensaje</label>
       <textarea id="anuncio-texto" rows="6" maxlength="2000" required></textarea>
+      <label for="anuncio-imagenes">Imágenes <span class="ayuda">(opcional, hasta 5)</span></label>
+      <input id="anuncio-imagenes" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <p id="anuncio-imagenes-aviso" class="ayuda" aria-live="polite">0 de 5</p>
+      <div id="anuncio-imagenes-preview" class="preview-imagenes"></div>
       <div class="acciones">
         <button type="button" class="secundario" id="cancelar-anuncio">Cancelar</button>
         <button type="submit" class="primario" id="btn-publicar">Publicar</button>
@@ -182,6 +186,18 @@
         <button class="secundario" id="cancelar-borrar">Cancelar</button>
         <button class="peligro" id="confirmar-borrar">Borrar</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-imagen" class="visor" aria-labelledby="imagen-titulo">
+    <div class="visor-caja">
+      <div class="visor-barra">
+        <h3 id="imagen-titulo">Imagen</h3>
+        <button type="button" class="icono-btn" id="cerrar-imagen" aria-label="Cerrar imagen">×</button>
+      </div>
+      <p id="imagen-carga" class="visor-estado" role="status">Cargando imagen…</p>
+      <p id="imagen-error" class="visor-estado error" role="alert" hidden></p>
+      <img id="imagen-grande" alt="" hidden>
     </div>
   </dialog>
 
@@ -204,7 +220,7 @@
   <dialog id="dlg-acciones" aria-labelledby="menu-titulo">
     <div class="caja">
       <h3 id="menu-titulo"></h3>
-      <p id="menu-numero" class="sub"></p>
+      <p id="menu-numero" class="sub numero-menu"></p>
       <div class="menu-acciones">
         <button type="button" class="secundario" id="menu-editar">Editar número</button>
         <button type="button" class="secundario" id="menu-reiniciar">Reiniciar contador</button>

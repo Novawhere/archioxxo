@@ -166,6 +166,12 @@ function render() {
   visibles.forEach(([id, t]) => lista.append(tarjeta(id, t)));
 }
 
+// Muestra el número por pares para que se pueda leer y anotar de un vistazo.
+function formatearNumero(numero) {
+  const grupos = String(numero || "").replace(/\D/g, "").match(/.{1,2}/g);
+  return grupos ? grupos.join(" ") : "";
+}
+
 function tarjeta(id, t) {
   const card = document.createElement("article");
   card.className = "telefono" + (t.favorito ? " favorito" : "");
@@ -205,7 +211,7 @@ function tarjeta(id, t) {
   const enlace = document.createElement("a");
   enlace.className = "telefono-numero";
   enlace.href = `tel:${t.numero}`;
-  enlace.append(icono("telefono"), document.createTextNode(t.numero || ""));
+  enlace.append(icono("telefono"), document.createTextNode(formatearNumero(t.numero)));
 
   const copiar = document.createElement("button");
   copiar.type = "button";
@@ -348,7 +354,7 @@ $("form-telefono").addEventListener("submit", e => {
    ========================================================= */
 function abrirMenu(id, t) {
   $("menu-titulo").textContent = t.nombre || "Acciones";
-  $("menu-numero").textContent = t.numero || "";
+  $("menu-numero").textContent = formatearNumero(t.numero);
 
   $("menu-editar").onclick = () => {
     $("dlg-acciones").close();
