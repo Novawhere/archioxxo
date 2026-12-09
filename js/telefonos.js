@@ -146,15 +146,14 @@ function render() {
   $("total-usos").textContent = String(Math.max(0, total));
   $("total-numeros").textContent = `en ${numeros} ${numeros === 1 ? "número" : "números"}`;
 
-  // Lista: favoritos primero, luego por nombre (ascendente en usos).
-// Se ordena de menor uso a mayor uso: los que menos usan están al principio.
+    // Lista: ordenada de menor uso a mayor (ascendente), favoritos primero dentro del mismo uso.
   const visibles = [...telefonos.entries()]
     .filter(([, t]) => !t.archivado)
-    .sort(([, a], [, b]) => {
-      // Menor uso primero: comparamos el total de usos de hoy
-      const sumaA = sumaHoy(a[0]);
-      const sumaB = sumaHoy(b[0]);
-      if (sumaA !== sumaB) return sumaA - sumaB; // ascendente: menor uso primero
+    .sort(([idA, a], [idB, b]) => {
+      // Menor uso primero
+      const sumaA = sumaHoy(idA);
+      const sumaB = sumaHoy(idB);
+      if (sumaA !== sumaB) return sumaA - sumaB;
       if (!!b.favorito !== !!a.favorito) return b.favorito ? 1 : -1;
       return (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" });
     });
@@ -186,7 +185,7 @@ function tarjeta(id, t) {
 
   const nombre = document.createElement("span");
   nombre.className = "telefono-nombre-peq";
-  nombre.textContent = t.nombre || generarNombreAleatorio([...telefonos.keys()]).find(n => !telefonos.has(n) || telefonos.get(n).nombre !== n) || "Sin nombre";
+  nombre.textContent = t.nombre || "Sin nombre";
 
   const usos = document.createElement("span");
   usos.className = "telefono-usos-peq";
