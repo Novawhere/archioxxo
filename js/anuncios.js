@@ -7,9 +7,11 @@ import { $, aviso, fecha, esLider, perfil, estadoVacio } from "./util.js";
 import {
   comprimirImagen, visorCargando, visorImagen, visorError, MAX_IMAGENES
 } from "./imagenes.js";
+import { registrarAccion } from "./bitacora.js";
 
 let desuscribir = null;
 let idBorrar = null;
+let tituloBorrar = "";
 let imagenesBorrar = [];
 let imagenes = [];
 let imagenesOriginales = [];
@@ -283,6 +285,7 @@ $("form-anuncio").addEventListener("submit", e => {
 
   // Sin await: sin internet la operación queda en cola y se sube al reconectar.
   lote.commit().then(() => {
+    registrarAccion("anuncio", id ? `Editó el anuncio: ${titulo}` : `Publicó el anuncio: ${titulo}`);
     aviso("Anuncio guardado.");
   }).catch(x => {
     console.error(x);
@@ -298,8 +301,9 @@ $("form-anuncio").addEventListener("submit", e => {
 /* ---------- Borrar (solo líder) ---------- */
 function abrirBorrar(id, titulo, fotos) {
   idBorrar = id;
+  tituloBorrar = titulo || "";
   imagenesBorrar = Array.isArray(fotos) ? fotos.map(x => ({ ...x })) : [];
-  $("borrar-titulo").textContent = titulo || "";
+  $("borrar-titulo").textContent = tituloBorrar;
   $("dlg-borrar").showModal();
 }
 
@@ -314,7 +318,9 @@ $("confirmar-borrar").onclick = () => {
   });
 
   $("dlg-borrar").close();
-  lote.commit().catch(x => {
+  lote.commit().then(() => {
+    registrarAccion("anuncio", `Borró el anuncio: ${tituloBorrar || "(sin título)"}`);
+  }).catch(x => {
     console.error(x);
     aviso("No se pudo borrar el anuncio.");
   });

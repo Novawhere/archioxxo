@@ -63,6 +63,92 @@ service cloud.firestore {
       allow write: if esLider();
     }
 
+    // Horario semanal: la líder publica una imagen; todo el personal la lee.
+    match /horarios/{id} {
+      allow read: if tieneRol();
+      allow create: if esLider()
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.semana is string
+        && request.resource.data.semana.size() <= 80
+        && request.resource.data.thumb is string
+        && request.resource.data.thumb.size() <= 70000
+        && request.resource.data.creado == request.time;
+      allow update: if false;
+      allow delete: if esLider();
+
+      // Foto completa del horario: se lee solo al abrir el visor.
+      match /imagenes/{imagenId} {
+        allow read: if tieneRol();
+        allow create: if esLider()
+          && request.resource.data.tipo == 'image/jpeg'
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() <= 850000
+          && request.resource.data.creado == request.time;
+        allow update: if false;
+        allow delete: if esLider();
+      }
+    }
+
+    // Cuentas de efectivo por corte de caja. El empleado ve los suyos; la líder, todos.
+    match /cortes/{id} {
+      allow read: if esLider() ||
+        (tieneRol() && resource.data.empleadoUid == request.auth.uid);
+      allow create: if tieneRol()
+        && request.resource.data.empleadoUid == request.auth.uid
+        && request.resource.data.estado == 'registrado'
+        && request.resource.data.fecha == request.time
+        && request.resource.data.caja is string
+        && request.resource.data.caja.size() <= 40
+        && request.resource.data.notas is string
+        && request.resource.data.notas.size() <= 500
+        && request.resource.data.fondo is number
+        && request.resource.data.ventas is number
+        && request.resource.data.gastos is number
+        && request.resource.data.contado is number
+        && request.resource.data.esperado is number
+        && request.resource.data.diferencia is number;
+      // La líder solo valida o anula; no puede alterar las cifras capturadas.
+      allow update: if esLider()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['estado', 'validadoPor', 'validadoEn'])
+        && request.resource.data.estado in ['validado', 'anulado']
+        && request.resource.data.validadoEn == request.time;
+      allow delete: if false;
+    }
+
+    // Comentarios y sugerencias. El autor ve las suyas; la líder, todas.
+    match /sugerencias/{id} {
+      allow read: if esLider() ||
+        (tieneRol() && resource.data.autorUid == request.auth.uid);
+      allow create: if tieneRol()
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.estado == 'nueva'
+        && request.resource.data.fecha == request.time
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 1000;
+      // La líder responde o marca atendida; no cambia el texto original.
+      allow update: if esLider()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['estado', 'respuesta', 'respondidoPor', 'respondidoEn'])
+        && request.resource.data.estado in ['nueva', 'atendida']
+        && request.resource.data.respondidoEn == request.time;
+      allow delete: if false;
+    }
+
+    // Bitácora: cada usuario registra sus acciones; solo la líder la lee.
+    match /bitacora/{id} {
+      allow read: if esLider();
+      allow create: if tieneRol()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.fecha == request.time
+        && request.resource.data.accion is string
+        && request.resource.data.accion.size() <= 40
+        && request.resource.data.detalle is string
+        && request.resource.data.detalle.size() <= 300;
+      allow update, delete: if false;
+    }
+
     // Solo metadatos, sin cifras
     match /conteos/{id} {
       allow read: if esLider() ||

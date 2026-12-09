@@ -102,6 +102,92 @@ service cloud.firestore {
       allow write: if esLider();
     }
 
+    // Horario semanal: la líder publica una imagen; todo el personal la lee.
+    match /horarios/{id} {
+      allow read: if tieneRol();
+      allow create: if esLider()
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.semana is string
+        && request.resource.data.semana.size() <= 80
+        && request.resource.data.thumb is string
+        && request.resource.data.thumb.size() <= 70000
+        && request.resource.data.creado == request.time;
+      allow update: if false;
+      allow delete: if esLider();
+
+      // Foto completa del horario: se lee solo al abrir el visor.
+      match /imagenes/{imagenId} {
+        allow read: if tieneRol();
+        allow create: if esLider()
+          && request.resource.data.tipo == 'image/jpeg'
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() <= 850000
+          && request.resource.data.creado == request.time;
+        allow update: if false;
+        allow delete: if esLider();
+      }
+    }
+
+    // Cuentas de efectivo por corte de caja. El empleado ve los suyos; la líder, todos.
+    match /cortes/{id} {
+      allow read: if esLider() ||
+        (tieneRol() && resource.data.empleadoUid == request.auth.uid);
+      allow create: if tieneRol()
+        && request.resource.data.empleadoUid == request.auth.uid
+        && request.resource.data.estado == 'registrado'
+        && request.resource.data.fecha == request.time
+        && request.resource.data.caja is string
+        && request.resource.data.caja.size() <= 40
+        && request.resource.data.notas is string
+        && request.resource.data.notas.size() <= 500
+        && request.resource.data.fondo is number
+        && request.resource.data.ventas is number
+        && request.resource.data.gastos is number
+        && request.resource.data.contado is number
+        && request.resource.data.esperado is number
+        && request.resource.data.diferencia is number;
+      // La líder solo valida o anula; no puede alterar las cifras capturadas.
+      allow update: if esLider()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['estado', 'validadoPor', 'validadoEn'])
+        && request.resource.data.estado in ['validado', 'anulado']
+        && request.resource.data.validadoEn == request.time;
+      allow delete: if false;
+    }
+
+    // Comentarios y sugerencias. El autor ve las suyas; la líder, todas.
+    match /sugerencias/{id} {
+      allow read: if esLider() ||
+        (tieneRol() && resource.data.autorUid == request.auth.uid);
+      allow create: if tieneRol()
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.estado == 'nueva'
+        && request.resource.data.fecha == request.time
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 1000;
+      // La líder responde o marca atendida; no cambia el texto original.
+      allow update: if esLider()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['estado', 'respuesta', 'respondidoPor', 'respondidoEn'])
+        && request.resource.data.estado in ['nueva', 'atendida']
+        && request.resource.data.respondidoEn == request.time;
+      allow delete: if false;
+    }
+
+    // Bitácora: cada usuario registra sus acciones; solo la líder la lee.
+    match /bitacora/{id} {
+      allow read: if esLider();
+      allow create: if tieneRol()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.fecha == request.time
+        && request.resource.data.accion is string
+        && request.resource.data.accion.size() <= 40
+        && request.resource.data.detalle is string
+        && request.resource.data.detalle.size() <= 300;
+      allow update, delete: if false;
+    }
+
     // Solo metadatos, sin cifras
     match /conteos/{id} {
       allow read: if esLider() ||
@@ -112,6 +198,16 @@ service cloud.firestore {
         && request.resource.data.fecha == request.time;
       allow update: if esLider();
       allow delete: if false;
+
+      // Historial de estados: solo la líder lo escribe y lo lee.
+      // Se guarda en subcolección para que la fecha venga del servidor.
+      match /estados/{estadoId} {
+        allow read: if esLider();
+        allow create: if esLider()
+          && request.resource.data.estado in ['validado', 'ajuste_pendiente', 'ajustado', 'anulado']
+          && request.resource.data.fecha == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // SKU, teóricos, físicos y monto neto: solo la líder lee
@@ -256,3 +352,94 @@ Notificaciones push, escaneo de código de barras con cámara, catálogo de SKU 
 ## 12. Antes de cambiar algo que no esté en este plan
 
 Preguntar al usuario. Esto incluye cambios en la estructura de datos, en las reglas de seguridad o en los permisos de cada rol.
+
+## 13. Fase 7: operación diaria (pestaña “Más”)
+
+**Objetivo:** concentrar en una pestaña nueva las funciones que no son de anuncios, teléfonos ni preinventarios, usando secciones colapsables para no saturar el móvil. Esta fase corresponde a las funcionalidades 6.1–6.4 que pidió el usuario, más los menús colapsables.
+
+### 13.1 Navegación y menús colapsables
+
+- Agregar una cuarta pestaña inferior: **Inicio · Teléfonos · Preinventarios · Más**.
+- La pantalla **Más** contiene cuatro secciones `<details>` colapsables, cerradas por defecto:
+  1. **Horario de la semana** (todo el personal).
+  2. **Cuentas de efectivo** (todo el personal; la líder ve todos los cortes).
+  3. **Comentarios y sugerencias** (todo el personal; la líder ve todas).
+  4. **Bitácora de acciones** (solo líder).
+- La bitácora debe llevar la clase `solo-lider` y ocultarse a los empleados.
+- Los módulos nuevos se inician y detienen junto con la sesión, igual que los existentes.
+
+### 13.2 Horario de la semana
+
+- La líder publica **una imagen** del horario semanal. El personal solo la consulta.
+- Semana escrita por la líder (opcional); si se deja vacía, se usa “Horario de la semana”.
+- La imagen se comprime en el teléfono con el mismo mecanismo de anuncios: miniatura en el documento y foto completa en subcolección.
+- La imagen se abre en el visor ampliado existente.
+
+**Datos**
+- `horarios/{id}`: `semana`, `thumb`, `ancho`, `alto`, `imagenId`, `creado` (serverTimestamp), `creadoPor` (uid), `autor`.
+- `horarios/{id}/imagenes/{imagenId}`: `datos`, `tipo` (`image/jpeg`), `ancho`, `alto`, `creado`.
+- Se conserva el historial; la pantalla muestra el horario más reciente por `creado`.
+
+### 13.3 Cuentas de efectivo por corte de caja
+
+- El empleado registra un corte con: cuenta/caja (texto, por defecto “Caja principal”), fondo inicial, ventas en efectivo, gastos y retiros, efectivo contado y notas.
+- La app calcula y guarda `esperado = fondo + ventas - gastos` y `diferencia = contado - esperado`.
+- La diferencia se muestra con color: verde si sobró, rojo si faltó, gris si cuadró.
+- El empleado solo ve sus propios cortes. La líder ve todos.
+- La líder puede **validar** o **anular** un corte. No puede editar las cifras capturadas.
+- Un corte anulado sigue visible como “Anulado”; nunca se borra.
+
+**Datos**
+- `cortes/{id}`: `empleadoUid`, `empleadoNombre`, `caja`, `fecha` (serverTimestamp), `fondo`, `ventas`, `gastos`, `contado`, `esperado`, `diferencia`, `notas`, `estado` (`registrado`, `validado`, `anulado`), `validadoPor`, `validadoEn`.
+- Al validar o anular solo se actualizan `estado`, `validadoPor` y `validadoEn`; las reglas deben impedir cambiar las cifras.
+
+### 13.4 Comentarios y sugerencias
+
+- Cualquier usuario puede enviar un comentario o sugerencia (texto de 1 a 1000 caracteres).
+- El autor ve sus sugerencias y la respuesta de la líder.
+- La líder ve todas, puede responder y marcar como atendida.
+- Una sugerencia respondida queda como “Atendida” y conserva el texto original.
+
+**Datos**
+- `sugerencias/{id}`: `autorUid`, `autorNombre`, `texto`, `fecha` (serverTimestamp), `estado` (`nueva`, `atendida`), `respuesta`, `respondidoPor`, `respondidoEn`.
+
+### 13.5 Bitácora de acciones
+
+- Solo la líder puede leerla. Cada usuario escribe sus propias acciones.
+- Se registran, como mínimo:
+  - Anuncios: publicar, editar, borrar.
+  - Teléfonos: agregar, editar, reiniciar contador, archivar (sin guardar el número ni datos privados).
+  - Preinventarios: enviar conteo, cambiar estado, corregir cifras, crear/editar plantilla.
+  - Corte de caja: registrar, validar, anular.
+  - Horario: publicar.
+  - Sugerencias: enviar, responder, marcar atendida.
+- Si el registro de la bitácora falla, la acción principal no se interrumpe.
+- La lista muestra los últimos 100 movimientos, del más reciente al más antiguo.
+
+**Datos**
+- `bitacora/{id}`: `actorUid`, `actorNombre`, `accion`, `detalle`, `fecha` (serverTimestamp).
+- No se edita ni se borra.
+
+### 13.6 Reglas de Firestore de esta fase
+
+Además de las reglas de anuncios con imágenes, hay que publicar los bloques nuevos de `firestore.rules`:
+
+- `horarios/{id}` y `horarios/{id}/imagenes/{imagenId}`: lectura con rol; creación/borrado solo líder; imagen JPEG de hasta 850,000 caracteres y miniatura de hasta 70,000.
+- `cortes/{id}`: lectura para la líder o para el dueño; creación con `empleadoUid == request.auth.uid`, `estado == 'registrado'` y `fecha == request.time`; actualización solo líder y solo de `estado`, `validadoPor`, `validadoEn`; sin borrado.
+- `sugerencias/{id}`: lectura para la líder o el autor; creación del autor con `estado == 'nueva'`; actualización solo líder de `estado`, `respuesta`, `respondidoPor`, `respondidoEn`; sin borrado.
+- `bitacora/{id}`: lectura solo líder; creación de cualquier usuario con su propio `actorUid` y `fecha == request.time`; sin edición ni borrado.
+
+**Aviso obligatorio al usuario:** cada vez que se agregue o cambie un bloque de reglas, el agente debe decirlo explícitamente y entregar el contenido completo de `firestore.rules` para pegarlo en Firebase Console → Firestore → Reglas → Publicar. Sin ese paso, las funciones nuevas fallan con `Missing or insufficient permissions`.
+
+### 13.7 Criterios de aceptación
+
+- La pestaña “Más” aparece en la barra inferior y sus cuatro secciones abren y cierran.
+- Un empleado no ve la sección de bitácora.
+- La líder publica un horario y el empleado lo ve y lo amplía; si publica otro, se muestra el más reciente.
+- Un empleado registra un corte y solo ve los suyos; la líder ve todos.
+- El cálculo `esperado` y `diferencia` coincide con los montos capturados.
+- La líder valida y anula cortes; las cifras no cambian.
+- Un empleado envía una sugerencia y ve la respuesta de la líder; la líder la marca atendida.
+- Cada acción de la lista 13.5 aparece en la bitácora de la líder.
+- Con internet lento o sin conexión, las escrituras se encolan y muestran el aviso correspondiente.
+- Las consultas usan un solo `where` o un solo `orderBy`; no se requieren índices compuestos.

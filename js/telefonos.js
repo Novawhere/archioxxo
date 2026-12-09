@@ -8,6 +8,7 @@ import {
   $, aviso, estadoVacio, icono, fechaMs, horaMs,
   inicioDelDiaCDMX
 } from "./util.js";
+import { registrarAccion } from "./bitacora.js";
 
 const COL = "telefonos";
 
@@ -402,6 +403,7 @@ $("form-telefono").addEventListener("submit", e => {
   const nombre = nombreEscrito || generarNombreAleatorio();
   if (id) {
     updateDoc(doc(db, COL, id), { nombre, numero, ticketDigital })
+      .then(() => registrarAccion("telefono", "Editó un número"))
       .catch(x => { console.error(x); aviso("No se pudo guardar el número."); });
   } else {
     addDoc(collection(db, COL), {
@@ -412,7 +414,8 @@ $("form-telefono").addEventListener("submit", e => {
       archivado: false,
       ultimoReinicio: null,
       ticketDigital: false
-    }).catch(x => { console.error(x); aviso("No se pudo guardar el número."); });
+    }).then(() => registrarAccion("telefono", "Agregó un número"))
+      .catch(x => { console.error(x); aviso("No se pudo guardar el número."); });
   }
   aviso(navigator.onLine ? "Número guardado." : "Guardado en el teléfono, se enviará cuando haya internet.");
 });
@@ -436,6 +439,7 @@ function abrirMenu(id, t) {
       boton: "Sí, reiniciar"
     }, () => {
       updateDoc(doc(db, COL, id), { ultimoReinicio: serverTimestamp() })
+        .then(() => registrarAccion("telefono", "Reinició el contador de un número"))
         .catch(x => { console.error(x); aviso("No se pudo reiniciar el contador."); });
       aviso(navigator.onLine ? "Contador reiniciado." : "Guardado en el teléfono, se enviará cuando haya internet.");
     });
@@ -448,6 +452,7 @@ function abrirMenu(id, t) {
       boton: "Sí, archivar"
     }, () => {
       updateDoc(doc(db, COL, id), { archivado: true })
+        .then(() => registrarAccion("telefono", "Archivó un número"))
         .catch(x => { console.error(x); aviso("No se pudo archivar el número."); });
       aviso(navigator.onLine ? "Número archivado." : "Guardado en el teléfono, se enviará cuando haya internet.");
     });

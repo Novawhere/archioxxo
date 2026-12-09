@@ -6,6 +6,7 @@ import {
   writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { $, aviso, esLider, perfil, estadoVacio, fecha, horaMs } from "./util.js";
+import { registrarAccion } from "./bitacora.js";
 
 let uid = null;
 let unsubPlantillas = null;
@@ -451,7 +452,9 @@ $("confirmar-envio").onclick = () => {
   });
 
   // Sin await: si no hay internet queda en cola y se envía al reconectar.
-  lote.commit().catch(x => {
+  lote.commit().then(() => {
+    registrarAccion("conteo", `Envió el conteo de ${envio.plantillaNombre || "una plantilla"}`);
+  }).catch(x => {
     console.error(x);
     aviso("No se pudo enviar el conteo. Avisa a tu líder.");
     envioPendiente = envio;

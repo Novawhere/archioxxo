@@ -9,6 +9,7 @@ import {
   $, aviso, esLider, perfil, estadoVacio, fecha, fechaCorta,
   inicioDelDiaCDMX
 } from "./util.js";
+import { registrarAccion } from "./bitacora.js";
 
 let uid = null;
 let unsubPlantillas = null;
@@ -866,7 +867,9 @@ function cambiarEstado(nuevo, reiniciar) {
     lote.update(doc(db, "plantillas", c.plantillaId), { referencia: serverTimestamp() });
   }
 
-  lote.commit().catch(x => {
+  lote.commit().then(() => {
+    registrarAccion("conteo", `Cambió el conteo de ${c.plantillaNombre || "una plantilla"} a ${NOMBRE_ESTADO[nuevo] || nuevo}`);
+  }).catch(x => {
     console.error(x);
     aviso("No se pudo guardar el cambio de estado. Intenta de nuevo.");
   });
@@ -1065,6 +1068,8 @@ $("form-corregir").addEventListener("submit", e => {
     montoNeto,
     corregidoEn: serverTimestamp(),
     corregidoPor: perfil?.nombre || ""
+  }).then(() => {
+    registrarAccion("conteo", "Corrigió las cifras de un conteo");
   }).catch(x => {
     console.error(x);
     aviso("No se pudo guardar la corrección.");
@@ -1132,6 +1137,7 @@ $("form-plantilla").addEventListener("submit", e => {
 
   if (id) {
     updateDoc(doc(db, "plantillas", id), { nombre, diasAmarillo, diasRojo, activa })
+      .then(() => registrarAccion("plantilla", `Editó la plantilla: ${nombre}`))
       .catch(x => { console.error(x); aviso("No se pudo guardar la plantilla."); });
   } else {
     addDoc(collection(db, "plantillas"), {
@@ -1140,7 +1146,8 @@ $("form-plantilla").addEventListener("submit", e => {
       diasAmarillo,
       diasRojo,
       activa
-    }).catch(x => { console.error(x); aviso("No se pudo guardar la plantilla."); });
+    }).then(() => registrarAccion("plantilla", `Creó la plantilla: ${nombre}`))
+      .catch(x => { console.error(x); aviso("No se pudo guardar la plantilla."); });
   }
 
   aviso(navigator.onLine

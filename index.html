@@ -138,6 +138,89 @@
       </section>
     </main>
 
+    <main data-vista="mas" hidden>
+      <div class="titulo-fila">
+        <h2>Más</h2>
+      </div>
+
+      <details class="bloque-colapsable" id="bloque-horario">
+        <summary>
+          <span class="bloque-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          </span>
+          <span class="bloque-titulo">
+            <strong>Horario de la semana</strong>
+            <small id="horario-resumen">Consulta el horario publicado</small>
+          </span>
+          <span class="bloque-flecha" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="bloque-cuerpo">
+          <p id="horario-vacio" class="ayuda">La líder todavía no ha publicado el horario.</p>
+          <button id="horario-ver" class="horario-mini" type="button" aria-label="Ver el horario completo" hidden>
+            <img id="horario-thumb" alt="" loading="lazy">
+          </button>
+          <p id="horario-semana" class="horario-semana" hidden></p>
+          <button id="btn-publicar-horario" class="primario chico solo-lider" type="button" hidden>Publicar horario</button>
+        </div>
+      </details>
+
+      <details class="bloque-colapsable" id="bloque-cortes">
+        <summary>
+          <span class="bloque-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          </span>
+          <span class="bloque-titulo">
+            <strong>Cuentas de efectivo</strong>
+            <small id="cortes-resumen">Cortes de caja</small>
+          </span>
+          <span class="bloque-flecha" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="bloque-cuerpo">
+          <div class="bloque-acciones">
+            <button id="btn-nuevo-corte" class="primario chico" type="button">Nuevo corte</button>
+            <span id="cortes-total" class="bloque-meta"></span>
+          </div>
+          <div id="lista-cortes" class="lista-cortes" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="bloque-colapsable" id="bloque-sugerencias">
+        <summary>
+          <span class="bloque-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+          </span>
+          <span class="bloque-titulo">
+            <strong>Comentarios y sugerencias</strong>
+            <small id="sugerencias-resumen">Envía una idea o comentario</small>
+          </span>
+          <span class="bloque-flecha" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="bloque-cuerpo">
+          <div class="bloque-acciones">
+            <button id="btn-nueva-sugerencia" class="primario chico" type="button">Enviar sugerencia</button>
+            <span id="sugerencias-detalle" class="bloque-meta"></span>
+          </div>
+          <div id="lista-sugerencias" class="lista-sugerencias" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="bloque-colapsable solo-lider" id="bloque-bitacora" hidden>
+        <summary>
+          <span class="bloque-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          </span>
+          <span class="bloque-titulo">
+            <strong>Bitácora de acciones</strong>
+            <small id="bitacora-resumen">Últimos movimientos del equipo</small>
+          </span>
+          <span class="bloque-flecha" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="bloque-cuerpo">
+          <div id="lista-bitacora" class="lista-bitacora" aria-live="polite"></div>
+        </div>
+      </details>
+    </main>
+
     <nav class="tabs" aria-label="Secciones">
       <button class="activa" data-ir="inicio" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -150,6 +233,10 @@
       <button data-ir="preinventarios">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6"/><path d="M15 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
         Preinventarios
+      </button>
+      <button data-ir="mas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Más
       </button>
     </nav>
   </section>
@@ -413,6 +500,95 @@
         <button type="button" class="primario" id="confirmar-estado-si">Aceptar</button>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="dlg-horario" aria-labelledby="dlg-horario-titulo">
+    <form id="form-horario" method="dialog" novalidate>
+      <h3 id="dlg-horario-titulo">Publicar horario</h3>
+      <p class="sub">La imagen se verá en la sección Más de todo el personal.</p>
+      <label for="horario-semana-input">Semana</label>
+      <input id="horario-semana-input" maxlength="80" autocomplete="off" placeholder="Ej. Semana del 8 al 14 de diciembre">
+      <label for="horario-archivo">Imagen del horario</label>
+      <input id="horario-archivo" type="file" accept="image/jpeg,image/png,image/webp">
+      <p id="horario-aviso" class="ayuda" aria-live="polite">Una sola imagen. Se comprime antes de guardar.</p>
+      <div id="horario-preview" class="preview-imagenes"></div>
+      <p id="horario-error" class="error" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-horario">Cancelar</button>
+        <button type="submit" class="primario" id="btn-guardar-horario">Publicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-corte" aria-labelledby="dlg-corte-titulo">
+    <form id="form-corte" method="dialog" novalidate>
+      <h3 id="dlg-corte-titulo">Nuevo corte de caja</h3>
+      <label for="corte-caja">Cuenta o caja</label>
+      <input id="corte-caja" maxlength="40" autocomplete="off" value="Caja principal">
+      <div class="fila-campos">
+        <label for="corte-fondo">Fondo inicial
+          <input id="corte-fondo" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+        </label>
+        <label for="corte-ventas">Ventas en efectivo
+          <input id="corte-ventas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </label>
+      </div>
+      <div class="fila-campos">
+        <label for="corte-gastos">Gastos y retiros
+          <input id="corte-gastos" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+        </label>
+        <label for="corte-contado">Efectivo contado
+          <input id="corte-contado" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </label>
+      </div>
+      <div id="corte-calculo" class="corte-calculo" aria-live="polite"></div>
+      <label for="corte-notas">Notas (opcional)</label>
+      <textarea id="corte-notas" rows="3" maxlength="500" placeholder="Ej. Faltó cambio, se dejó propina…"></textarea>
+      <p id="corte-error" class="error" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-corte">Cancelar</button>
+        <button type="submit" class="primario" id="btn-guardar-corte">Guardar corte</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirmar-corte" aria-labelledby="confirmar-corte-titulo">
+    <div class="caja">
+      <h3 id="confirmar-corte-titulo"></h3>
+      <p id="confirmar-corte-texto" class="sub"></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="confirmar-corte-no">Cancelar</button>
+        <button type="button" class="primario" id="confirmar-corte-si">Aceptar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-sugerencia" aria-labelledby="dlg-sugerencia-titulo">
+    <form id="form-sugerencia" method="dialog" novalidate>
+      <h3 id="dlg-sugerencia-titulo">Enviar sugerencia</h3>
+      <p class="sub">Tu comentario lo verá la líder. Escríbelo con claridad y respeto.</p>
+      <label for="sugerencia-texto">Comentario o sugerencia</label>
+      <textarea id="sugerencia-texto" rows="5" maxlength="1000" placeholder="¿Qué podemos mejorar?"></textarea>
+      <p id="sugerencia-error" class="error" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-sugerencia">Cancelar</button>
+        <button type="submit" class="primario">Enviar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-respuesta" aria-labelledby="dlg-respuesta-titulo">
+    <form id="form-respuesta" method="dialog" novalidate>
+      <h3 id="dlg-respuesta-titulo">Responder sugerencia</h3>
+      <p id="respuesta-original" class="sub"></p>
+      <label for="respuesta-texto">Respuesta</label>
+      <textarea id="respuesta-texto" rows="4" maxlength="1000"></textarea>
+      <p id="respuesta-error" class="error" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-respuesta">Cancelar</button>
+        <button type="submit" class="primario">Guardar respuesta</button>
+      </div>
+    </form>
   </dialog>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>

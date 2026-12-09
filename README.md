@@ -5,7 +5,7 @@ Herramienta privada para una sola tienda (PWA sin build, sin servidor propio). R
 - **Hosting:** GitHub Pages: <https://novawhere.github.io/archioxxo/>.
 - **Backend:** Firebase Authentication (correo/contraseña) + Firestore, plan gratuito Spark.
 - **Sin dependencias ni build:** HTML, CSS y JavaScript con módulos ES. SDK de Firebase por CDN (`10.14.1`).
-- **Imágenes de anuncios:** se comprimen en el teléfono y se guardan en Firestore. No se usa Cloud Storage.
+- **Imágenes de anuncios y horario:** se comprimen en el teléfono y se guardan en Firestore. No se usa Cloud Storage.
 
 ## Cómo probar localmente
 
@@ -44,6 +44,10 @@ js/
   telefonos.js        # teléfonos con contador (Fase 2)
   preinventarios.js   # preinventarios del empleado (Fase 3)
   lider.js            # panel de la líder: conteos, estados y comparativas (Fase 4)
+  horario.js          # horario semanal publicado por la líder (Fase 7)
+  cortes.js           # cuentas de efectivo por corte de caja (Fase 7)
+  sugerencias.js      # comentarios y sugerencias del equipo (Fase 7)
+  bitacora.js         # registro de acciones para la líder (Fase 7)
 icons/                # iconos de la PWA
 ```
 

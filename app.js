@@ -9,6 +9,10 @@ import { iniciarAnuncios, detenerAnuncios } from "./js/anuncios.js";
 import { iniciarTelefonos, detenerTelefonos } from "./js/telefonos.js";
 import { iniciarPreinventarios, detenerPreinventarios } from "./js/preinventarios.js";
 import { iniciarLider, detenerLider } from "./js/lider.js";
+import { iniciarHorario, detenerHorario } from "./js/horario.js";
+import { iniciarCortes, detenerCortes } from "./js/cortes.js";
+import { iniciarSugerencias, detenerSugerencias } from "./js/sugerencias.js";
+import { iniciarBitacora, detenerBitacora } from "./js/bitacora.js";
 
 iniciarTema();
 
@@ -96,6 +100,10 @@ onAuthStateChanged(auth, async user => {
   detenerTelefonos();
   detenerPreinventarios();
   detenerLider();
+  detenerHorario();
+  detenerCortes();
+  detenerSugerencias();
+  detenerBitacora();
   setPerfil(null);
   document.body.classList.remove("en-app");
   $("clave").value = "";
@@ -132,4 +140,8 @@ function iniciar() {
   iniciarTelefonos();
   iniciarPreinventarios();
   iniciarLider();
+  iniciarHorario();
+  iniciarCortes();
+  iniciarSugerencias();
+  iniciarBitacora();
 }
