@@ -128,6 +128,26 @@ function sumaContador(id, t) {
 const ultimoMovimiento = id =>
   (usos.get(id) || []).reduce((max, u) => Math.max(max, u.fechaMs), 0);
 
+// Muestra el número por pares para que se pueda leer y anotar de un vistazo.
+function formatearNumero(numero) {
+  const grupos = String(numero || "").replace(/\D/g, "").match(/.{1,2}/g);
+  return grupos ? grupos.join(" ") : "";
+}
+
+// Nombre corto aleatorio para números sin nombre (dos letras, sin I ni O).
+const LETRAS_NOMBRE = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+function generarNombreAleatorio() {
+  const usados = new Set(
+    [...telefonos.values()].map(t => (t.nombre || "").trim().toUpperCase())
+  );
+  for (let intento = 0; intento < 200; intento++) {
+    const nombre = LETRAS_NOMBRE[Math.floor(Math.random() * LETRAS_NOMBRE.length)]
+      + LETRAS_NOMBRE[Math.floor(Math.random() * LETRAS_NOMBRE.length)];
+    if (!usados.has(nombre)) return nombre;
+  }
+  return `N${Date.now().toString().slice(-4)}`;
+}
+
 /* =========================================================
    Pantalla
    ========================================================= */
@@ -146,13 +166,13 @@ function render() {
   $("total-usos").textContent = String(Math.max(0, total));
   $("total-numeros").textContent = `en ${numeros} ${numeros === 1 ? "número" : "números"}`;
 
-    // Lista: ordenada de menor uso a mayor (ascendente), favoritos primero dentro del mismo uso.
+  // Lista: ordenada de menor uso a mayor (ascendente), favoritos primero dentro del mismo uso.
   const visibles = [...telefonos.entries()]
     .filter(([, t]) => !t.archivado)
     .sort(([idA, a], [idB, b]) => {
-      // Menor uso primero
-      const sumaA = sumaHoy(idA);
-      const sumaB = sumaHoy(idB);
+      // Menor uso primero (contador visible, respeta reinicios)
+      const sumaA = Math.max(0, sumaContador(idA, a));
+      const sumaB = Math.max(0, sumaContador(idB, b));
       if (sumaA !== sumaB) return sumaA - sumaB;
       if (!!b.favorito !== !!a.favorito) return b.favorito ? 1 : -1;
       return (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" });
@@ -170,10 +190,12 @@ function render() {
   visibles.forEach(([id, t]) => lista.append(tarjeta(id, t)));
 }
 
-// Nueva tarjeta horizontal: información izquierda (70%), controles derecha (30%)
+// Tarjeta horizontal: información a la izquierda y panel de acciones a la derecha.
 function tarjeta(id, t) {
   const card = document.createElement("article");
-  card.className = "telefono" + (t.favorito ? " favorito" : "");
+  card.className = "telefono"
+    + (t.favorito ? " favorito" : "")
+    + (t.ticketDigital ? " ticket" : "");
 
   /* --- SECCIÓN IZQUIERDA: información (≈70% del ancho) --- */
   const izq = document.createElement("div");
@@ -189,10 +211,28 @@ function tarjeta(id, t) {
 
   const usos = document.createElement("span");
   usos.className = "telefono-usos-peq";
-  const sumaH = sumaHoy(id);
+  const sumaH = Math.max(0, sumaContador(id, t));
   usos.textContent = `${sumaH} ${sumaH === 1 ? "uso" : "usos"} hoy`;
 
   filaSup.append(nombre, usos);
+
+  // Etiqueta de ticket digital (convive con favoritos: favorito = borde amarillo,
+  // ticket = franja roja y distintivo).
+  if (t.ticketDigital) {
+    const ticket = document.createElement("span");
+    ticket.className = "telefono-ticket";
+    ticket.textContent = "Ticket digital";
+    filaSup.append(ticket);
+  }
+
+  // Menú de acciones (reiniciar contador, archivar, editar).
+  const btnMenu = document.createElement("button");
+  btnMenu.type = "button";
+  btnMenu.className = "telefono-menu-btn";
+  btnMenu.setAttribute("aria-label", "Más acciones");
+  btnMenu.textContent = "⋯";
+  btnMenu.onclick = () => abrirMenu(id, t);
+  filaSup.append(btnMenu);
 
   /* Fila inferior: número destacado + botón copiar */
   const filaInf = document.createElement("div");
@@ -237,20 +277,23 @@ function tarjeta(id, t) {
   btnFav.type = "button";
   btnFav.className = "telefono-btn-grid favorito";
   btnFav.setAttribute("aria-label", t.favorito ? "Quitar de favoritos" : "Marcar como favorito");
-  btnFav.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 22 19 10 15 22 12 2 9 10 5 9 10 5"/></svg>`;
+  btnFav.setAttribute("aria-pressed", String(!!t.favorito));
+  btnFav.classList.toggle("activo", !!t.favorito);
+  btnFav.append(icono("estrella"));
   btnFav.onclick = () => {
     updateDoc(doc(db, COL, id), { favorito: !t.favorito })
       .catch(x => { console.error(x); aviso("No se pudo cambiar el favorito."); });
-    render(); // refrescar para actualizar nombre aleatorio si fue necesario
+    render();
   };
 
   const btnDigital = document.createElement("button");
   btnDigital.type = "button";
   btnDigital.className = "telefono-btn-grid digital";
-  btnDigital.setAttribute("aria-label", "Gestión digital");
+  btnDigital.setAttribute("aria-label", t.ticketDigital ? "Quitar ticket digital" : "Marcar como ticket digital");
+  btnDigital.setAttribute("aria-pressed", String(!!t.ticketDigital));
+  btnDigital.classList.toggle("activo", !!t.ticketDigital);
   btnDigital.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M6 2l3 6h4l3-6"/><path d="M6 16l3-6h4l3-6"/></svg>`;
   btnDigital.onclick = () => {
-    // Toggle ticketDigital
     const nuevo = !t.ticketDigital;
     updateDoc(doc(db, COL, id), { ticketDigital: nuevo })
       .catch(x => { console.error(x); aviso("No se pudo cambiar el ticket digital."); });
@@ -287,6 +330,7 @@ function tarjeta(id, t) {
   btnHistorial.className = "telefono-btn-grid historial";
   btnHistorial.setAttribute("aria-label", "Ver historial");
   btnHistorial.append(icono("historia"));
+  btnHistorial.onclick = () => abrirHistorial(id, t);
 
   // Insertar en grid: primera fila (3 botones)
   grid.append(btnFav, btnDigital, btnEditar);
@@ -334,16 +378,11 @@ $("cancelar-telefono").onclick = () => $("dlg-telefono").close();
 $("form-telefono").addEventListener("submit", e => {
   e.preventDefault();
   const id = $("telefono-id").value;
-  const nombre = $("telefono-nombre").value.trim();
+  const nombreEscrito = $("telefono-nombre").value.trim();
   const numero = $("telefono-numero").value.replace(/\D/g, "");
   const ticketDigital = $("telefono-ticketDigital").value === "true";
   const err = $("telefono-error");
 
-  if (!nombre) {
-    err.textContent = "Escribe un nombre para reconocer el número.";
-    err.hidden = false;
-    return;
-  }
   if (!/^\d{10}$/.test(numero)) {
     err.textContent = "El número debe tener 10 dígitos, sin espacios ni guiones.";
     err.hidden = false;
@@ -359,7 +398,8 @@ $("form-telefono").addEventListener("submit", e => {
 
   $("dlg-telefono").close();
 
-  const datos = { nombre, numero, favorito: false, archivado: false, ultimoReinicio: null };
+  // Si no escribes nombre, se asigna uno corto aleatorio.
+  const nombre = nombreEscrito || generarNombreAleatorio();
   if (id) {
     updateDoc(doc(db, COL, id), { nombre, numero, ticketDigital })
       .catch(x => { console.error(x); aviso("No se pudo guardar el número."); });
@@ -442,6 +482,7 @@ $("confirmar-si").onclick = () => {
    Historial
    ========================================================= */
 function abrirHistorial(id, t) {
+  desuscribirHistorial?.();
   $("historial-titulo").textContent = `Historial de ${t.nombre}`;
   $("historial-lista").replaceChildren();
   $("dlg-historial").showModal();

@@ -469,9 +469,9 @@ dialog .sub{margin:.35rem 0 0}
 body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 
 /* ---------- Tarjeta teléfono horizontal ----------
-   Estructura: izq (≈70%) | der (≈30%)
-   Izq: dos filas (nombre+usos, número+copiar).
-   Der: cuadrícula 3x2 (fav, digital, editar, -, +, historial).
+   Estructura: izq (flexible) | der (panel fijo 3x2).
+   Izq: nombre+usos / número+copiar.
+   Der: cuadrícula 3x2 (fav, digital, editar / -, +, historial).
    ========================================================= */
 .telefono{
   background:var(--superficie);
@@ -479,27 +479,34 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
   border-radius:var(--radio);
   padding:0;
   display:flex;
-  flex-direction:column;
+  flex-direction:row;
+  align-items:stretch;
   width:100%;
   box-shadow:var(--sombra-1);
   margin-bottom:.85rem;
+  overflow:hidden;
 }
 .telefono.favorito{
   border-color:var(--amarillo-osc);
   box-shadow:inset 0 0 0 1px var(--amarillo-osc),var(--sombra-1);
 }
+.telefono.ticket{border-left:4px solid var(--acento)}
+.telefono.favorito.ticket{
+  box-shadow:inset 0 0 0 1px var(--amarillo-osc),inset 4px 0 0 var(--acento),var(--sombra-1);
+}
 .telefono-izq{
-  flex:0 0 70%;
-  padding:1rem;
+  flex:1 1 auto;
+  min-width:0;
+  padding:.85rem .9rem;
   display:flex;
   flex-direction:column;
-  gap:.5rem;
-  width:100%;
+  justify-content:center;
+  gap:.45rem;
 }
 .telefono-fila-sup{
   display:flex;
   align-items:center;
-  gap:.5rem;
+  gap:.4rem;
   flex-wrap:wrap;
 }
 .telefono-nombre-peq{
@@ -509,6 +516,19 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 .telefono-usos-peq{
   font-size:.7rem;font-weight:650;color:var(--verde);white-space:nowrap;
 }
+.telefono-ticket{
+  font-size:.62rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--acento);background:var(--rojo-suave);
+  padding:.1rem .45rem;border-radius:var(--radio-pill);white-space:nowrap;
+}
+.telefono-menu-btn{
+  width:44px;height:44px;min-height:44px;flex:none;
+  margin:-.5rem -.45rem -.5rem auto;
+  display:grid;place-items:center;
+  background:none;border-radius:50%;color:var(--gris);
+  font-size:1.35rem;line-height:1;font-weight:700;
+}
+.telefono-menu-btn:active:not(:disabled){transform:none;background:var(--superficie-2)}
 .telefono-fila-inf{
   display:flex;
   align-items:center;
@@ -519,41 +539,48 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
   flex:1 1 auto;min-width:0;
   display:flex;
   align-items:center;
-  gap:.4rem;
+  flex-wrap:wrap;
+  gap:.35rem .5rem;
 }
 .telefono-numero{
-  font-size:clamp(1.1rem, 5vw, 1.35rem);
+  display:inline-flex;align-items:center;
+  min-height:44px;
+  font-size:clamp(1rem, 4.8vw, 1.3rem);
   font-weight:750;
   letter-spacing:.03em;
-  word-spacing:.3em;
+  word-spacing:.28em;
   line-height:1.15;
   font-variant-numeric:tabular-nums;
   color:var(--tinta);
   text-decoration:none;
+  overflow-wrap:anywhere;
 }
 .telefono-numero svg{width:18px;height:18px;flex:none;color:var(--gris)}
 .copiar{
-  background:none;min-height:40px;padding:.2rem .5rem;margin-left:auto;
+  background:none;min-height:44px;padding:.2rem .5rem;margin-left:auto;
   font-size:.7rem;font-weight:700;color:var(--acento);
   border-radius:var(--radio-pill);
 }
+.copiar:active:not(:disabled){transform:none;background:var(--rojo-suave)}
 
 /* --- SECCIÓN DERECHA: panel 3x2 --- */
 .telefono-der{
-  flex:0 0 30%;
-  padding:1rem;
+  flex:0 0 auto;
+  padding:.6rem;
   display:flex;
+  align-items:center;
   justify-content:center;
+  border-left:1px solid var(--linea);
+  background:var(--superficie-2);
 }
 .telefono-grid{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:.4rem;
-  width:100%;
+  grid-template-columns:repeat(3,44px);
+  gap:.3rem;
 }
 .telefono-btn-grid{
-  min-height:44px;padding:.5rem .6rem;
-  font-size:.8rem;font-weight:700;text-align:center;
+  width:44px;height:44px;min-height:44px;padding:0;
+  font-size:.75rem;font-weight:700;text-align:center;
   border-radius:var(--radio-sm);
   background:var(--superficie);
   border:1px solid var(--linea);
@@ -561,26 +588,28 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
   display:grid;place-items:center;
   flex:none;
 }
+.telefono-btn-grid svg{width:20px;height:20px}
 .telefono-btn-grid:active:not(:disabled){transform:none;background:var(--superficie-2)}
-.telefono-btn-grid.favorito{color:var(--amarillo-osc)}
-.telefono-btn-grid.favorito svg{fill:currentColor}
-.telefono-btn-grid.digital{color:var(--turquesa-claro);}
-.telefono-btn-grid.editar{color:var(--morado);}
-.telefono-btn-grid.menos{color:var(--rojo);}
-.telefono-btn-grid.mas{color:var(--verde-claro);}
-.telefono-btn-grid.historial{color:var(--azul-turquesa-oscuro)}
+.telefono-btn-grid.favorito{color:var(--gris)}
+.telefono-btn-grid.digital{color:var(--gris)}
+.telefono-btn-grid.editar{color:var(--tinta);font-size:.66rem}
+.telefono-btn-grid.menos{color:var(--rojo);font-size:1.3rem}
+.telefono-btn-grid.mas{color:var(--verde);font-size:1.3rem}
+.telefono-btn-grid.historial{color:var(--gris)}
+.telefono-btn-grid.activo{color:var(--amarillo-osc)}
+.telefono-btn-grid.digital.activo{color:var(--acento)}
+.telefono-btn-grid.favorito.activo svg{fill:currentColor}
 
-/* Colores sugeridos por la nueva simbología (opcional, mantener paleta actual) */
-/* .telefono-btn-grid.favorito{background:var(--rosa);color:#fff} */
-/* .telefono-btn-grid.digital{background:var(--turquesa-claro);color:#fff} */
-/* .telefono-btn-grid.editar{background:var(--morado);color:#fff} */
-/* .telefono-btn-grid.menos{background:var(--rojo);color:#fff} */
-/* .telefono-btn-grid.mas{background:var(--verde-claro);color:#fff} */
-/* .telefono-btn-grid.historial{background:var(--azul-turquesa-oscuro);color:#fff} */
-
-@media (min-width:560px){
-  .telefono{padding:0 .5rem;}
+/* En pantallas muy angostas la tarjeta se apila para no romper el número. */
+@media (max-width:339px){
+  .telefono{flex-direction:column}
+  .telefono-der{
+    border-left:0;
+    border-top:1px solid var(--linea);
+    justify-content:flex-end;
+  }
 }
+
 @media (prefers-reduced-motion:no-preference){
   #toast:not([hidden]){animation:entrar-toast .2s ease-out}
   dialog[open]{animation:subir-hoja .22s cubic-bezier(.2,.8,.2,1)}
@@ -637,22 +666,6 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 
 .telefonos{display:flex;flex-direction:column;gap:.85rem}
 
-.telefono{
-  background:var(--superficie);
-  border:1px solid var(--linea);
-  border-radius:var(--radio);
-  padding:.9rem 1rem;
-  box-shadow:var(--sombra-1);
-}
-.telefono.favorito{
-  border-color:var(--amarillo-osc);
-  box-shadow:inset 0 0 0 1px var(--amarillo-osc),var(--sombra-1);
-}
-.telefono-cab{display:flex;align-items:center;gap:.35rem}
-.telefono-nombre{
-  flex:1;min-width:0;margin:0;
-  font-size:1.02rem;font-weight:700;overflow-wrap:anywhere;
-}
 .icono-btn{
   width:44px;height:44px;min-height:44px;flex:none;padding:0;
   display:grid;place-items:center;
@@ -664,56 +677,10 @@ body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 .icono-btn.activo{color:var(--amarillo-osc)}
 .icono-btn.activo svg{fill:currentColor}
 
-.telefono-numero-fila{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;flex-wrap:wrap}
-.telefono-numero{
-  display:inline-flex;align-items:center;gap:.45rem;
-  flex:1 1 auto;min-width:0;min-height:52px;
-  padding:.15rem .7rem .15rem .55rem;
-  border:1px solid var(--linea);
-  border-radius:12px;
-  background:var(--superficie-2);
-  color:var(--tinta);text-decoration:none;
-  font-size:clamp(1.25rem, 5.6vw, 1.5rem);
-  font-weight:750;
-  letter-spacing:.045em;
-  word-spacing:.42em;
-  line-height:1.15;
-  font-variant-numeric:tabular-nums;
-  overflow-wrap:anywhere;
-}
-.telefono-numero svg{width:20px;height:20px;flex:none;color:var(--gris)}
 .numero-menu{
   font-size:1.2rem;font-weight:700;letter-spacing:.04em;word-spacing:.38em;
   color:var(--tinta);font-variant-numeric:tabular-nums;
 }
-.copiar{
-  background:none;min-height:44px;padding:.2rem .6rem;margin-left:auto;
-  font-size:.78rem;font-weight:700;color:var(--acento);
-  border-radius:var(--radio-pill);
-}
-.copiar:active:not(:disabled){transform:none;background:var(--rojo-suave)}
-
-.telefono-contador{display:flex;align-items:baseline;gap:.4rem;margin-top:.35rem;flex-wrap:wrap}
-.telefono-contador strong{
-  font-size:2rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
-}
-.telefono-contador span{font-size:.85rem;font-weight:650;color:var(--gris)}
-.telefono-ultimo{
-  margin-left:auto;font-size:.75rem;font-weight:500;color:var(--gris-claro);
-  font-variant-numeric:tabular-nums;
-}
-
-.controles{display:flex;gap:.5rem;margin-top:.85rem}
-.btn-resta,.btn-suma{
-  flex:1;min-height:54px;border-radius:12px;
-  font-size:1.6rem;line-height:1;font-weight:700;
-}
-.btn-historial{
-  width:54px;min-height:54px;flex:none;padding:0;
-  display:grid;place-items:center;border-radius:12px;
-}
-.btn-historial svg{width:22px;height:22px}
-
 .menu-acciones{display:flex;flex-direction:column;gap:.5rem;margin-top:1.15rem}
 .menu-acciones button{justify-content:flex-start;text-align:left;width:100%}
 .menu-acciones .enlace{text-align:center;color:var(--gris)}
