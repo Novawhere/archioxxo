@@ -468,7 +468,119 @@ dialog .sub{margin:.35rem 0 0}
 }
 body.en-app #toast{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
 
-/* ---------- Movimiento ---------- */
+/* ---------- Tarjeta teléfono horizontal ----------
+   Estructura: izq (≈70%) | der (≈30%)
+   Izq: dos filas (nombre+usos, número+copiar).
+   Der: cuadrícula 3x2 (fav, digital, editar, -, +, historial).
+   ========================================================= */
+.telefono{
+  background:var(--superficie);
+  border:1px solid var(--linea);
+  border-radius:var(--radio);
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  box-shadow:var(--sombra-1);
+  margin-bottom:.85rem;
+}
+.telefono.favorito{
+  border-color:var(--amarillo-osc);
+  box-shadow:inset 0 0 0 1px var(--amarillo-osc),var(--sombra-1);
+}
+.telefono-izq{
+  flex:0 0 70%;
+  padding:1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+  width:100%;
+}
+.telefono-fila-sup{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+.telefono-nombre-peq{
+  flex:1 1 auto;min-width:0;
+  font-size:.85rem;font-weight:700;color:var(--tinta);overflow-wrap:anywhere;
+}
+.telefono-usos-peq{
+  font-size:.7rem;font-weight:650;color:var(--verde);white-space:nowrap;
+}
+.telefono-fila-inf{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+.telefono-numero-contenedor{
+  flex:1 1 auto;min-width:0;
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+.telefono-numero{
+  font-size:clamp(1.1rem, 5vw, 1.35rem);
+  font-weight:750;
+  letter-spacing:.03em;
+  word-spacing:.3em;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  color:var(--tinta);
+  text-decoration:none;
+}
+.telefono-numero svg{width:18px;height:18px;flex:none;color:var(--gris)}
+.copiar{
+  background:none;min-height:40px;padding:.2rem .5rem;margin-left:auto;
+  font-size:.7rem;font-weight:700;color:var(--acento);
+  border-radius:var(--radio-pill);
+}
+
+/* --- SECCIÓN DERECHA: panel 3x2 --- */
+.telefono-der{
+  flex:0 0 30%;
+  padding:1rem;
+  display:flex;
+  justify-content:center;
+}
+.telefono-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:.4rem;
+  width:100%;
+}
+.telefono-btn-grid{
+  min-height:44px;padding:.5rem .6rem;
+  font-size:.8rem;font-weight:700;text-align:center;
+  border-radius:var(--radio-sm);
+  background:var(--superficie);
+  border:1px solid var(--linea);
+  color:var(--tinta);
+  display:grid;place-items:center;
+  flex:none;
+}
+.telefono-btn-grid:active:not(:disabled){transform:none;background:var(--superficie-2)}
+.telefono-btn-grid.favorito{color:var(--amarillo-osc)}
+.telefono-btn-grid.favorito svg{fill:currentColor}
+.telefono-btn-grid.digital{color:var(--turquesa-claro);}
+.telefono-btn-grid.editar{color:var(--morado);}
+.telefono-btn-grid.menos{color:var(--rojo);}
+.telefono-btn-grid.mas{color:var(--verde-claro);}
+.telefono-btn-grid.historial{color:var(--azul-turquesa-oscuro)}
+
+/* Colores sugeridos por la nueva simbología (opcional, mantener paleta actual) */
+/* .telefono-btn-grid.favorito{background:var(--rosa);color:#fff} */
+/* .telefono-btn-grid.digital{background:var(--turquesa-claro);color:#fff} */
+/* .telefono-btn-grid.editar{background:var(--morado);color:#fff} */
+/* .telefono-btn-grid.menos{background:var(--rojo);color:#fff} */
+/* .telefono-btn-grid.mas{background:var(--verde-claro);color:#fff} */
+/* .telefono-btn-grid.historial{background:var(--azul-turquesa-oscuro);color:#fff} */
+
+@media (min-width:560px){
+  .telefono{padding:0 .5rem;}
+}
 @media (prefers-reduced-motion:no-preference){
   #toast:not([hidden]){animation:entrar-toast .2s ease-out}
   dialog[open]{animation:subir-hoja .22s cubic-bezier(.2,.8,.2,1)}
